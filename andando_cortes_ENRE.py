@@ -5,7 +5,7 @@ import mysql.connector  # Cambiado a mysql.connector para unificar dependencias 
 import requests
 
 # URL del endpoint del ENRE
-URL_ENRE = "https://www.enre.gov.ar/mapaCortes/datos/Datos_PaginaWeb.js"
+URL_ENRE = "https://cortes.enre.gov.ar/mapacortes/datos/Datos_PaginaWeb.js"
 
 
 def parse_tipo(s):
@@ -45,9 +45,14 @@ try:
 
     # 2. Procesar Expresiones Regulares
     nuevos = []
-    pattern = r"<h3>(EDENOR|EDESUR)<\/h3><p>\s*(\d+)\s*usuarios sin suministro electrico\.<\/p>"
-    salida_1 = re.findall(pattern, content)
-    print(f"📊 Resumen de cortes encontrado: {salida_1}")
+    pattern = r'<h3>\s*(EDENOR|EDESUR)\s*</h3>\s*<p>\s*([\d.]+)\s*usuarios sin suministro electrico\.</p>'
+    matches = re.findall(pattern, content, re.IGNORECASE)
+    salida_1 = [
+        (empresa.upper(), int(afectados.replace(".", "")))
+        for empresa, afectados in matches
+    ]
+    print(salida_1)
+
 
     for incidente in re.findall(r"\[(\-.*?)\]", content):
         incidente = incidente.split(",")
